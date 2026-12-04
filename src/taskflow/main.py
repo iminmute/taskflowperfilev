@@ -9,7 +9,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from taskflow import __version__
-from taskflow.api import auth, health, projects, users
+from taskflow.api import auth, health, projects, tasks, users
 from taskflow.config import get_settings
 from taskflow.core.errors import register_exception_handlers
 from taskflow.core.logging import configure_logging
@@ -47,7 +47,7 @@ def create_app() -> FastAPI:
     # /health доступен и в корне, и под префиксом API.
     app.include_router(health.router)
     app.include_router(health.router, prefix=API_PREFIX, include_in_schema=False)
-    for router in (auth.router, users.router, projects.router):
+    for router in (auth.router, users.router, projects.router, tasks.router):
         app.include_router(router, prefix=API_PREFIX)
 
     # Порядок: последний добавленный middleware — внешний.
