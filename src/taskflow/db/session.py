@@ -37,7 +37,8 @@ def get_engine() -> AsyncEngine:
 
 def get_sessionmaker() -> async_sessionmaker[AsyncSession]:
     get_engine()
-    assert _sessionmaker is not None
+    if _sessionmaker is None:  # pragma: no cover - инвариант get_engine()
+        raise RuntimeError("sessionmaker не инициализирован")
     return _sessionmaker
 
 
