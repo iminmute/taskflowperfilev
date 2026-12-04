@@ -4,8 +4,8 @@ from __future__ import annotations
 
 import os
 import uuid
-from datetime import datetime
 from dataclasses import dataclass, field
+from datetime import datetime
 from typing import Any
 
 import pytest
@@ -106,7 +106,9 @@ class Api:
                 pytest.skip("Для тестов администратора задайте ADMIN_EMAIL и ADMIN_PASSWORD")
             resp = self.login(email, password)
             assert resp.status_code == 200, resp.text
-            me = self.get("/users/me", headers={"Authorization": f"Bearer {resp.json()['access_token']}"})
+            me = self.get(
+                "/users/me", headers={"Authorization": f"Bearer {resp.json()['access_token']}"}
+            )
             admin = User(id=me.json()["id"], email=email, password=password, full_name="Admin")
             admin.access = resp.json()["access_token"]
             admin.refresh = resp.json()["refresh_token"]

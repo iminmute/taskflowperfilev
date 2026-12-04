@@ -95,7 +95,7 @@ def test_prj_09_update_by_owner(api):
 
 
 def test_prj_10_update_forbidden_for_member_and_viewer(api):
-    owner, project, (member, viewer) = api.team(("member", "viewer"))
+    _owner, project, (member, viewer) = api.team(("member", "viewer"))
     for user in (member, viewer):
         resp = api.patch(f"/projects/{project['id']}", user, json={"name": "Hacked"})
         assert_error(resp, 403, "forbidden")
@@ -127,8 +127,12 @@ def test_prj_12_archived_is_read_only(api):
     project = api.project(owner)
     api.post(f"/projects/{project['id']}/archive", owner)
     pid = project["id"]
-    assert_error(api.post(f"/projects/{pid}/tasks", owner, json={"title": "T"}), 409, "project_archived")
-    assert_error(api.patch(f"/projects/{pid}", owner, json={"name": "New name"}), 409, "project_archived")
+    assert_error(
+        api.post(f"/projects/{pid}/tasks", owner, json={"title": "T"}), 409, "project_archived"
+    )
+    assert_error(
+        api.patch(f"/projects/{pid}", owner, json={"name": "New name"}), 409, "project_archived"
+    )
     assert_error(
         api.post(f"/projects/{pid}/members", owner, json={"email": other.email, "role": "member"}),
         409,
@@ -149,7 +153,7 @@ def test_prj_13_delete_by_owner(api):
 
 
 def test_prj_14_delete_by_member_forbidden(api):
-    owner, project, (member,) = api.team(("member",))
+    _owner, project, (member,) = api.team(("member",))
     assert_error(api.delete(f"/projects/{project['id']}", member), 403, "forbidden")
 
 

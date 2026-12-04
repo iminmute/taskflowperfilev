@@ -40,7 +40,9 @@ def test_mem_02_unknown_email(api):
     owner = api.user()
     project = api.project(owner)
     resp = api.post(
-        f"/projects/{project['id']}/members", owner, json={"email": unique_email(), "role": "member"}
+        f"/projects/{project['id']}/members",
+        owner,
+        json={"email": unique_email(), "role": "member"},
     )
     assert_error(resp, 404)
 
@@ -63,7 +65,7 @@ def test_mem_04_invalid_role(api):
 
 
 def test_mem_05_member_cannot_add(api):
-    owner, project, (member,) = api.team(("member",))
+    _owner, project, (member,) = api.team(("member",))
     u3 = api.user()
     resp = api.post(
         f"/projects/{project['id']}/members", member, json={"email": u3.email, "role": "member"}
@@ -91,14 +93,21 @@ def test_mem_07_last_owner_cannot_downgrade(api):
 def test_mem_08_last_owner_cannot_leave(api):
     owner = api.user()
     project = api.project(owner)
-    assert_error(api.delete(f"/projects/{project['id']}/members/{owner.id}", owner), 409, "last_owner")
+    assert_error(
+        api.delete(f"/projects/{project['id']}/members/{owner.id}", owner), 409, "last_owner"
+    )
 
 
 def test_mem_09_second_owner_then_downgrade_first(api):
     u1, project, (u2,) = api.team(("member",))
     pid = project["id"]
-    assert api.patch(f"/projects/{pid}/members/{u2.id}", u1, json={"role": "owner"}).status_code == 200
-    assert api.patch(f"/projects/{pid}/members/{u1.id}", u1, json={"role": "member"}).status_code == 200
+    assert (
+        api.patch(f"/projects/{pid}/members/{u2.id}", u1, json={"role": "owner"}).status_code == 200
+    )
+    assert (
+        api.patch(f"/projects/{pid}/members/{u1.id}", u1, json={"role": "member"}).status_code
+        == 200
+    )
     assert _members(api, project, u2) == {u1.id: "member", u2.id: "owner"}
     # owner_id переходит к оставшемуся владельцу
     assert api.get(f"/projects/{pid}", u2).json()["owner_id"] == u2.id
@@ -119,7 +128,7 @@ def test_mem_10b_member_can_leave(api):
 
 
 def test_mem_10c_member_cannot_remove_others(api):
-    owner, project, (member, viewer) = api.team(("member", "viewer"))
+    _owner, project, (member, viewer) = api.team(("member", "viewer"))
     assert_error(api.delete(f"/projects/{project['id']}/members/{viewer.id}", member), 403)
 
 

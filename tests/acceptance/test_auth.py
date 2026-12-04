@@ -137,7 +137,12 @@ def test_auth_14_refresh_rotation(api):
     assert resp.status_code == 200
     pair = resp.json()
     assert pair["access_token"] and pair["refresh_token"] != user.refresh
-    assert api.get("/users/me", headers={"Authorization": f"Bearer {pair['access_token']}"}).status_code == 200
+    assert (
+        api.get(
+            "/users/me", headers={"Authorization": f"Bearer {pair['access_token']}"}
+        ).status_code
+        == 200
+    )
     assert_error(api.post("/auth/refresh", json={"refresh_token": user.refresh}), 401)
 
 
