@@ -107,8 +107,8 @@ def test_settings_requires_secret(monkeypatch):
 
 
 def test_settings_reads_secret_files(tmp_path, monkeypatch):
-    monkeypatch.delenv("JWT_SECRET", raising=False)
-    monkeypatch.delenv("DATABASE_URL", raising=False)
+    for var in ("JWT_SECRET", "DATABASE_URL", "DB_PASSWORD", "ADMIN_PASSWORD", "ADMIN_EMAIL"):
+        monkeypatch.delenv(var, raising=False)
     (tmp_path / "jwt").write_text(SECRET + "\n")
     (tmp_path / "db").write_text("dbpass")
     (tmp_path / "admin").write_text("adminpass")
