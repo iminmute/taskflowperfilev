@@ -50,12 +50,16 @@ class Settings(BaseSettings):
 
     @model_validator(mode="after")
     def _read_secret_files(self) -> Settings:
-        if self.jwt_secret is None and self.jwt_secret_file is not None:
+        # Пустое значение переменной (например, JWT_SECRET= из .env.example)
+        # не перекрывает секрет из файла.
+        if not self.jwt_secret and self.jwt_secret_file is not None:
             self.jwt_secret = _read_file(self.jwt_secret_file)
-        if self.db_password is None and self.db_password_file is not None:
+        if not self.db_password and self.db_password_file is not None:
             self.db_password = _read_file(self.db_password_file)
-        if self.admin_password is None and self.admin_password_file is not None:
+        if not self.admin_password and self.admin_password_file is not None:
             self.admin_password = _read_file(self.admin_password_file)
+        if not self.admin_email:
+            self.admin_email = None
         if not self.jwt_secret:
             raise ValueError("JWT_SECRET (или JWT_SECRET_FILE) должен быть задан")
         if len(self.jwt_secret) < 32:

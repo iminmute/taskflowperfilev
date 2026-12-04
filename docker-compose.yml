@@ -1,0 +1,70 @@
+# Запуск: docker compose up
+# Секреты (пароль БД, JWT-секрет, пароль администратора) генерируются при первом
+# запуске сервисом init-secrets и хранятся в volume `secrets`.
+# Пароль администратора: docker compose exec app cat /secrets/admin_password
+
+name: taskflow
+
+x-app-image: &app-image
+  build: .
+  image: taskflow-app:local
+
+services:
+  init-secrets:
+    <<: *app-image
+    user: "0"
+    entrypoint: ["python", "-m", "taskflow.secrets_init", "/secrets"]
+    volumes:
+      - secrets:/secrets
+    restart: "no"
+
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: taskflow
+      POSTGRES_USER: taskflow
+      POSTGRES_PASSWORD_FILE: /secrets/db_password
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - secrets:/secrets:ro
+    depends_on:
+      init-secrets:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U taskflow -d taskflow"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+
+  app:
+    <<: *app-image
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      DATABASE_URL: ""
+      DB_HOST: db
+      DB_PORT: "5432"
+      DB_NAME: taskflow
+      DB_USER: taskflow
+      DB_PASSWORD_FILE: /secrets/db_password
+      JWT_SECRET_FILE: /secrets/jwt_secret
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-admin@taskflow.local}
+      ADMIN_PASSWORD_FILE: /secrets/admin_password
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:3000}
+    volumes:
+      - secrets:/secrets:ro
+    ports:
+      - "8000:8000"
+    depends_on:
+      init-secrets:
+        condition: service_completed_successfully
+      db:
+        condition: service_healthy
+    stop_grace_period: 35s
+    restart: unless-stopped
+
+volumes:
+  pgdata:
+  secrets:
