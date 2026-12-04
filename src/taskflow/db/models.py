@@ -20,7 +20,7 @@ from sqlalchemy import (
     text,
 )
 from sqlalchemy.dialects.postgresql import UUID
-from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
+from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 
 # Единое соглашение об именовании ограничений — стабильные имена в миграциях.
 NAMING_CONVENTION = {
@@ -134,8 +134,6 @@ class ProjectMember(Base):
         DateTime(timezone=True), nullable=False, server_default=func.now()
     )
 
-    user: Mapped[User] = relationship(lazy="raise")
-
 
 class Task(Base):
     __tablename__ = "tasks"
@@ -167,8 +165,6 @@ class Task(Base):
     created_at: Mapped[datetime] = _created_at()
     updated_at: Mapped[datetime] = _updated_at()
     deleted_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
-
-    assignee: Mapped[User | None] = relationship(foreign_keys=[assignee_id], lazy="raise")
 
 
 class Comment(Base):
