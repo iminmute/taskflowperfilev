@@ -14,7 +14,7 @@ help:
 	@echo "make format           — автоформатирование"
 
 install:
-	$(PYTHON) -m pip install -e ".[dev]"
+	$(PYTHON) -m pip install -r requirements-dev.txt
 
 run up:
 	docker compose up --build
