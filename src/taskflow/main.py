@@ -9,11 +9,12 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from taskflow import __version__
-from taskflow.api import health
+from taskflow.api import auth, health, users
 from taskflow.config import get_settings
 from taskflow.core.errors import register_exception_handlers
 from taskflow.core.logging import configure_logging
 from taskflow.core.middleware import BodySizeLimitMiddleware, RequestContextMiddleware
+from taskflow.core.ratelimit import SlidingWindowRateLimiter
 from taskflow.db.session import dispose_engine
 
 API_PREFIX = "/api/v1"
@@ -39,10 +40,15 @@ def create_app() -> FastAPI:
         lifespan=lifespan,
     )
     register_exception_handlers(app)
+    app.state.login_limiter = SlidingWindowRateLimiter(
+        settings.login_rate_limit, settings.login_rate_window_seconds
+    )
 
     # /health доступен и в корне, и под префиксом API.
     app.include_router(health.router)
     app.include_router(health.router, prefix=API_PREFIX, include_in_schema=False)
+    for router in (auth.router, users.router):
+        app.include_router(router, prefix=API_PREFIX)
 
     # Порядок: последний добавленный middleware — внешний.
     app.add_middleware(BodySizeLimitMiddleware, max_bytes=settings.max_body_bytes)
